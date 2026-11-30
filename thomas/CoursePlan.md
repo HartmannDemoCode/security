@@ -1,6 +1,6 @@
 # Course plan
 
-TryHackMe rooms in the new column were checked against the [Free Rooms catalog](https://tryhackme.com/free-rooms) and their room pages on 30 November 2026; access can change.
+[Free Rooms catalog](https://tryhackme.com/free-rooms) (access can change.)
 | # | Lecture and learning goal | Workshop and evidence | Free hands-on practice | TryHackMe room(s) | Free resources |
 |---|---|---|---|---|---|
 | **1** | **Security foundations, human factors, and threat modelling.** Introduce confidentiality, integrity, availability, assets, threats, vulnerabilities, and risk. Explain trust boundaries and how social engineering can target people as well as technical systems. | Map the browser, API, database, and deployment environment. Identify three plausible threats—including one social-engineering scenario—and rank them by likelihood and impact. **Hand in:** a one-page data-flow diagram and prioritized risk list. | [OWASP Threat Dragon](https://owasp.org/www-project-threat-dragon/) — create a simple data-flow diagram and threat model. | [Security Principles](https://tryhackme.com/room/securityprinciples) — security triad and common security models and principles. | [OWASP Threat Modeling](https://community.owasp.org/Threat_Modeling) · [OWASP Top 10](https://owasp.org/projects/Top-Ten). ([community.owasp.org][1]) |
