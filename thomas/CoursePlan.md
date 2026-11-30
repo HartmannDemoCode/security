@@ -1,5 +1,5 @@
 # Course plan
-
+![](images/vulnerabilitiestimeline.png)
 [Free Rooms catalog](https://tryhackme.com/free-rooms) (access can change.)
 | # | Lecture and learning goal | Workshop and evidence | Free hands-on practice | TryHackMe room(s) | Free resources |
 |---|---|---|---|---|---|
