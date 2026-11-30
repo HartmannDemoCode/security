@@ -16,3 +16,5 @@
 [4]: https://sektorcert.dk/wp-content/uploads/2023/11/SektorCERT-The-attack-against-Danish-critical-infrastructure-TLP-CLEAR.pdf?utm_source=chatgpt.com "Executive summary"
 
 [5]: https://danskevv.dk/nyheder/tureby-alkestrup-deler-erfaringer-paa-ministerbesoeg/?utm_source=chatgpt.com "Tureby-Alkestrup deler erfaringer på ministerbesøg"
+
+[6. CPR numre stjålet af 18årig ved Århus](https://www.dr.dk/nyheder/indland/live-uvedkommende-har-haft-adgang-til-millioner-af-cpr-numre?focusId=12916844#liveblog-embed)

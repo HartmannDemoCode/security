@@ -15,8 +15,11 @@ Entries explain the meaning, why the concept matters, and an example or importan
 
 - Anything valuable that needs protection, including data, software, hardware, accounts, services, and organizational reputation.
 - Identifying assets helps determine what security controls are needed and which incidents would matter most.
-- **Example:** A database, its backups, and the credentials used to access it are separate assets with related risks.
-
+- **Example:** 
+  - A database, its backups, and the credentials used to access it are separate assets with separate but related risks.
+  - A user’s laptop, its installed software, and the data it contains are also separate assets with their own risks.
+  - An asset’s value can depend on its sensitivity, the cost of replacing it, and the impact of losing it. A public test database may be less valuable than a production database with real customer data.
+  -
 ## Authentication
 
 - Verifying the identity of a user, device, or service: **“Who are you?”**
@@ -34,7 +37,8 @@ Entries explain the meaning, why the concept matters, and an example or importan
 - The policies and mechanisms that enforce who or what can access resources and perform actions.
 - **RBAC — Role-Based Access Control:** Permissions are assigned to roles such as administrator, teacher, or student.
 - **ABAC — Attribute-Based Access Control:** Decisions use attributes such as department, resource classification, or time of access.
-- **DAC — Discretionary Access Control:** An owner can decide who receives access. **MAC — Mandatory Access Control:** Centrally enforced labels and policies govern access, and ordinary owners cannot override them.
+- **DAC — Discretionary Access Control:** An owner can decide who receives access. 
+- **MAC — Mandatory Access Control:** Centrally enforced labels and policies govern access, and ordinary owners cannot override them.
 
 ## Identity and Access Management (IAM)
 
