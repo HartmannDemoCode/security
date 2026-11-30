@@ -8,7 +8,7 @@ I stedet for kun at lære om security som en liste over threats følger du en re
 
 ## Hvad gør valgfaget anderledes?
 
-- **Praktisk læring, ikke kun teori.** Arbejd med threat models, permissions matrices, code reviews, configuration reviews, tests, log analysis og incident response-øvelser.
+- **Praktisk læring, ikke kun teori.** Arbejd med threat models (like STRIDE), permissions matrices, code reviews, configuration reviews, tests, log analysis og incident response-øvelser.
 - **Tæt på det daglige udviklingsarbejde.** Undersøg authentication, password storage, sessions, authorization, input validation, database queries, browser security, dependencies og CI/CD i en application.
 - **Security, du kan verificere.** Øv dig i at omsætte krav til checks og underbygge dine konklusioner med testresultater, configuration og anden evidens.
 - **Et bredere perspektiv.** Se, hvordan softwarevalg hænger sammen med Linux permissions, network boundaries, HTTPS, logging, phishing response og incident handling.

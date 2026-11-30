@@ -26,7 +26,7 @@ An introductory glossary for IT security, with examples oriented toward web appl
 - `Stream Cipher` Encrypts plaintext one bit or byte at a time using a symmetric key, continuously encrypting data as it flows, making it well-suited for secure wireless communications.
 - `Symmetric Encryption` One of the two main types of encryption, also known as conventional encryption, uses a single, shared, secret key.
 - `Threat` A potential cause of harm that could exploit a vulnerability and affect systems or information.
-- `Threat Modeling` A structured way to identify important assets, data flows, trust boundaries, possible threats, and safeguards to prioritize.
+- `Threat Modeling` A structured way to identify important assets, data flows, trust boundaries, possible threats, and safeguards to prioritize (e.g., using STRIDE).
 - `Trust Boundary` A point where data or actions cross between components with different levels of trust. Validate data and enforce security checks at these boundaries.
 - `Vulnerability` A weakness in software, hardware, configuration, or process that could be exploited by a threat.
 - `Zero-Day Vulnerability` A vulnerability unknown to the responsible vendor or defenders when it is discovered or exploited; the term's use can vary. A known vulnerability awaiting an organization's patch is not automatically a zero-day.
