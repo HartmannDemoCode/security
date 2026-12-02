@@ -51,6 +51,35 @@ Hashcat-delen hænger sammen med mine noter om [Hashcat og Hydra](adgangskontrol
 7. **Ingen følsomme data i payloaden.**
 8. **Brug et kendt bibliotek og hold det opdateret** i stedet for at skrive JWT-håndtering selv.
 
+## Access-tokens og refresh-tokens
+
+WebGoats JWT-lektion forklarer, hvordan man kan dele tokenet op i to:
+
+- **Access-token:** bruges til API-kald, kort levetid (fx 10 minutter).
+- **Refresh-token:** en lang, tilfældig streng med længere levetid. Når access-tokenet udløber, bytter man refresh-tokenet til et nyt access-token, så brugeren slipper for at logge ind igen.
+
+Pointen er, at serveren kun behøver slå noget op, når access-tokenet skal fornyes. Så længe access-tokenet er gyldigt, er sessionen "stateless", og tokenet er selv beviset. Refresh-tokenet gemmer serveren derimod (i hukommelse eller database), så den kan matche det til brugeren og trække det tilbage.
+
+Fordi refresh-tokenet lever længere, skal det beskyttes bedre. Det serveren bør tjekke, når et refresh-token bruges:
+
+- At access-tokenet og refresh-tokenet hører sammen. Ellers kan en angriber bruge sit eget refresh-token til at få et access-token for en anden bruger (WebGoat linker til [et write-up](https://emtunc.org/blog/11/2017/jwt-refresh-token-manipulation/) om netop det).
+- Hvor mange gange refresh-tokenet er brugt. Bliver det brugt flere gange inden for det samme vindue, er det mistænkeligt, og alle tokens kan trækkes tilbage.
+- IP-adresse eller geolokation. Skifter den, kan man kræve nyt login.
+- Refresh-tokens bør gemmes hashet i databasen, ikke i klartekst.
+
+Giver refresh-tokens mening i en SPA? WebGoat er skeptisk: begge tokens ligger samme sted i browseren (web storage eller cookie), så lækker access-tokenet, lækker refresh-tokenet sandsynligvis også. Forskellen er, at refresh-tokenet kun sendes til fornyelses-endpointet, mens access-tokenet sendes ved hvert API-kald. Ligger de på samme server, kan man lige så godt nøjes med access-tokenet og så gemme den samme information, man ellers ville gemme for refresh-tokenet.
+
+Lektionen slutter med en større pointe: **JWT er egentlig ikke det bedste valg til klient-til-server-sessioner.** Til en helt almindelig webapp er gammeldags cookies ofte bedre, og JWT passer bedst til server-til-server-kommunikation. (Links: [stop-using-jwt-for-sessions](http://cryto.net/~joepie91/blog/2016/06/13/stop-using-jwt-for-sessions/) og [del 2](http://cryto.net/~joepie91/blog/2016/06/19/stop-using-jwt-for-sessions-part-2-why-your-solution-doesnt-work/).)
+
+### Hvad betyder det for miseOS?
+
+miseOS bruger **ikke** refresh-tokens. Der er ét access-token med 30 minutters levetid, og når det udløber, logger brugeren ind igen. Det er et bevidst valg:
+
+- Jeg slipper for at gemme og trække refresh-tokens tilbage på serveren. Det er enklere, og hele angrebsfladen fra WebGoats liste (manipulation af refresh-tokens, genbrug, forkert binding mellem access- og refresh-token) findes slet ikke i miseOS.
+- Prisen er, at brugeren skal logge ind igen hvert 30. minut i stedet for at køre videre i det stille. For en app som miseOS er det til at leve med.
+
+Det hænger sammen med to afvejninger, jeg allerede har beskrevet længere nede: at tokenet ikke kan trækkes tilbage før udløb (logout sker kun på klienten), og at tokenet ligger i `localStorage`. WebGoats sidste pointe, at cookies ofte er bedre end JWT til en webapp, er den samme diskussion som mit valg af `localStorage` frem for en `HttpOnly`-cookie. Jeg valgte JWT i localStorage, fordi backend og frontend er adskilt, og den korte levetid begrænser skaden.
+
 ## Nimbus JOSE+JWT – hvad kan gøre programmet svagt?
 
 Nimbus er et godt bibliotek, men det tillader også at bruge det forkert. Det jeg har fundet:
@@ -128,6 +157,7 @@ Relateret, men ikke en JWT-fejl: Login kan afsløre via svartiden, om en e-mail 
 ## Kilder
 
 - [PortSwigger – JWT attacks](https://portswigger.net/web-security/jwt)
+- [WebGoat – JWT tokens (bl.a. "Refreshing a token")](https://owasp.org/www-project-webgoat/)
 - [Nimbus JOSE+JWT – dokumentation og eksempler](https://connect2id.com/products/nimbus-jose-jwt/examples)
 - [OWASP JWT for Java Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html)
 - [RFC 8725 – JWT Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)
