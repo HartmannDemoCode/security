@@ -197,7 +197,7 @@ Beslutning:
 
 ## Dublerede parametre
 
-Kilde: [HTTP Parameter Pollution](../ovelser/webgoat/a01-broken-access-control/http-parameter-pollution.md)
+Kilde: [HTTP Parameter Pollution](../ovelser/webgoat/a07-identity-auth-failures/http-parameter-pollution.md)
 
 - [ ] **Dubleret nøgle i JSON** (MISE-22, variant)  
   Observation: Jackson er ikke sat op til at opdage dublerede nøgler, så den sidste værdi vinder.  

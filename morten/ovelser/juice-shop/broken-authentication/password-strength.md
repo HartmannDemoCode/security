@@ -1,14 +1,14 @@
 # Password Strength (⭐⭐)
 
-**Kategori:** Broken Authentication – A07:2021  
+**Kategori:** Broken Authentication – A07  
 **Dato:** 2026-11-21  
 **Miljø:** OWASP Juice Shop i Docker, Chrome DevTools, Burp Suite Community  
 **Status:** Løst  
-**Tidsforbrug:** Ca. 20 min.
+**Tidsforbrug:** ca. 20 min
 
 ## Mål
 
-Logge ind med administratorens oprindelige loginoplysninger uden at ændre adgangskoden eller bruge SQL Injection.
+Logge ind med administratorens oprindelige loginoplysninger uden at ændre adgangskoden eller bruge SQL injection.
 
 ## Forventet adgangsregel
 
@@ -17,15 +17,18 @@ Administratorens konto skal være beskyttet af en stærk adgangskode, som ikke k
 ## Fremgangsmåde
 
 1. Jeg åbnede Chrome DevTools med `F12` og undersøgte JavaScript-koden.
-2. Jeg fandt en funktion, som indeholdt administratorens e-mailadresse.
-3. Jeg fandt følgende e-mailadresse i koden: `admin@juice-sh.op`.
-4. Jeg åbnede Burp Suite og gik til Proxy → HTTP history.
-5. Jeg fandt login-requesten og sendte den til Intruder.
-6. Jeg opsatte Intruder til at afprøve forskellige adgangskoder.
-7. Jeg gennemgik resultaterne og fandt adgangskoden `admin123`.
-8. Jeg brugte loginoplysningerne til at logge ind som administrator.
+2. Jeg fandt en funktion med administratorens e-mailadresse: `admin@juice-sh.op`.
+3. Jeg åbnede Burp Suite og gik til Proxy → HTTP history.
+4. Jeg fandt login-requesten og sendte den til Intruder.
+5. Jeg satte Intruder op til at afprøve forskellige adgangskoder.
+6. Jeg gennemgik resultaterne og fandt adgangskoden `admin123`.
+7. Jeg loggede ind som administrator.
 
-## JavaScript-kode jeg fandt
+Blindgyder: Jeg skulle først finde administratorens e-mailadresse, før jeg kunne teste adgangskoder. Derfor undersøgte jeg frontendens JavaScript-kode.
+
+## Request
+
+JavaScript-koden, jeg fandt:
 
 ```javascript
 text: `Enter the admin's email address into the **email field**.`,
@@ -35,21 +38,9 @@ resolved: u(`#email`, `admin@juice-sh.op`, {
 })
 ```
 
-Koden viste, at administratorens e-mailadresse var `admin@juice-sh.op`.
+Jeg sendte login-requesten til Intruder med administratorens e-mail og testede adgangskoder mod login-endpointet.
 
-## Blindgyder
-
-Jeg skulle først finde administratorens e-mailadresse, før jeg kunne begynde at teste adgangskoder.
-
-Jeg undersøgte derfor frontendens JavaScript-kode i Chrome DevTools.
-
-## Request
-
-Jeg fandt login-requesten i Burp Suite og sendte den til Intruder.
-
-Jeg brugte administratorens e-mailadresse og testede forskellige adgangskoder mod login-endpointet.
-
-**Fundne loginoplysninger:**
+Fundne loginoplysninger:
 
 ```text
 Email: admin@juice-sh.op
@@ -58,38 +49,32 @@ Password: admin123
 
 ## Resultat og bevis
 
-Jeg fandt administratorens adgangskode ved hjælp af Burp Intruder.
-
-Jeg kunne derefter logge ind med administratorens oprindelige loginoplysninger.
+Jeg fandt administratorens adgangskode med Burp Intruder og kunne logge ind med de oprindelige loginoplysninger.
 
 ## Manglende kontrol
 
-Administratorens adgangskode var for svag og kunne findes ved brute force.
-
-Applikationen burde have bedre beskyttelse mod gentagne loginforsøg.
+Administratorens adgangskode var for svag og kunne findes ved brute force. Applikationen har ingen beskyttelse mod gentagne loginforsøg.
 
 ## Konsekvens
 
-En angriber kan gætte en svag adgangskode og få adgang til en konto med høje rettigheder.
-
-Hvis kontoen tilhører en administrator, kan det give adgang til følsomme oplysninger og administrative funktioner.
+En angriber kan gætte en svag adgangskode og få adgang til en konto med høje rettigheder. For en administrator kan det give adgang til følsomme oplysninger og administrative funktioner.
 
 ## Rettelse
 
 - Kræv stærkere adgangskoder.
 - Begræns antallet af loginforsøg.
-- Indfør midlertidig låsning eller forsinkelse efter gentagne fejlede loginforsøg.
+- Indfør forsinkelse efter gentagne fejlede loginforsøg.
 - Overvåg mistænkelige loginforsøg.
 - Overvej multifaktorautentifikation (MFA).
 
 ## Overførsel til miseOS
 
-Undersøg, om loginfunktionen beskytter mod gentagne adgangskodeforsøg.
+Det ved jeg fra koden:
+- Der er ingen rate limiting på login, så en ordliste kan køres frit.
+- Reglen for adgangskoder er 8 tegn, et stort bogstav og et tal. Der er intet tjek mod lækkede adgangskoder, så fx `Password1` bliver sandsynligvis godtaget.
 
-Relevant test: Password Policy, Brute Force Protection og Authentication.
+Testene står i [idélisten](../../../emner/miseos-testliste.md#login-og-registrering-m002-m003).
 
 ## Det jeg lærte
 
-Jeg lærte at finde oplysninger i JavaScript-kode med Chrome DevTools.
-
-Jeg lærte også at bruge Burp Intruder til at teste adgangskoder og se, hvordan en svag adgangskode kan føre til kompromittering af en administratorkonto.
+Jeg lærte at finde oplysninger i JavaScript-kode med Chrome DevTools og at bruge Burp Intruder til at teste adgangskoder. En svag adgangskode er kun et problem, fordi intet stopper gætterierne.

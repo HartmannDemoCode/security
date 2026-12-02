@@ -4,14 +4,10 @@ Jeg skriver én note pr. opgave med samme skabelon som i [Juice Shop](../juice-s
 
 ## A01 – Broken Access Control
 
-| Opgave | Status | Note |
-| --- | --- | --- |
-| Hijack a session | Løst | [hijack-a-session.md](a01-broken-access-control/hijack-a-session.md) |
-| HTTP Parameter Pollution | Løst | [http-parameter-pollution.md](a01-broken-access-control/http-parameter-pollution.md) |
+- [Hijack a session](a01-broken-access-control/hijack-a-session.md)
 
 ## A07 – Identity & Auth Failure
 
-| Opgave | Status | Note |
-| --- | --- | --- |
-| JWT: decode token | Løst | [jwt-decode-token.md](a07-identity-auth-failures/jwt-decode-token.md) |
-| JWT: alg:none | Løst | [jwt-change-vote.md](a07-identity-auth-failures/jwt-change-vote.md) |
+- [HTTP Parameter Pollution](a07-identity-auth-failures/http-parameter-pollution.md)
+- [JWT: decode token](a07-identity-auth-failures/jwt-decode-token.md)
+- [JWT: alg:none](a07-identity-auth-failures/jwt-change-vote.md)

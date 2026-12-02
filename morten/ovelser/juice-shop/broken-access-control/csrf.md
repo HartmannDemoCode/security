@@ -1,6 +1,6 @@
 # CSRF (⭐⭐⭐)
 
-**Kategori:** Broken Access Control (A01) – Cross-Site Request Forgery  
+**Kategori:** Broken Access Control – A01 (CSRF)  
 **Dato:** 2026-11-29 (første forsøg 2026-11-21)  
 **Miljø:** OWASP Juice Shop i Docker, Burp Suite Community, en lokal webserver som "anden origin"  
 **Status:** Løst  

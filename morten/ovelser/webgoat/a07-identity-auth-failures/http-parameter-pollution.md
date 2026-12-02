@@ -1,6 +1,6 @@
 # HTTP Parameter Pollution – overfør penge til attacker
 
-**Kategori:** Input validation / HTTP Parameter Pollution (HPP)  
+**Kategori:** Identity & Auth Failure – A07 (HTTP Parameter Pollution)  
 **Dato:** 2026-12-02  
 **Miljø:** WebGoat i Docker (`http://127.0.0.1:8081/WebGoat`), Burp Suite med intercept  
 **Status:** Løst

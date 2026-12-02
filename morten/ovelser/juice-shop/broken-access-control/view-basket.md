@@ -1,47 +1,40 @@
 # View Basket (⭐⭐)
 
-**Kategori:** Broken Access Control (A01:2021) -- IDOR
-**Dato:** 2026-11-21
-**Miljø:** OWASP Juice Shop i Docker, Burp Suite Community
-**Status:** Løst
-**Tidsforbrug:** Ca. 10 min.
+**Kategori:** Broken Access Control – A01 (IDOR)  
+**Dato:** 2026-11-21  
+**Miljø:** OWASP Juice Shop i Docker, Burp Suite Community  
+**Status:** Løst  
+**Tidsforbrug:** ca. 10 min
 
 ## Mål
 
-Undersøge, om jeg kan se en anden brugers indkøbskurv ved at ændre
-basket-ID'et i en request.
+Undersøge, om jeg kan se en anden brugers indkøbskurv ved at ændre basket-ID'et i en request.
 
 ## Forventet adgangsregel
 
-En bruger må kun kunne se sin egen indkøbskurv. Serveren skal
-kontrollere, at kurven tilhører den bruger, der er logget ind.
+En bruger må kun kunne se sin egen indkøbskurv. Serveren skal kontrollere, at kurven tilhører den bruger, der er logget ind.
 
 ## Fremgangsmåde
 
-1.  Jeg åbnede **Burp Suite → Proxy → HTTP history**.
-2.  Jeg fandt requesten, som blev sendt, da jeg åbnede **View Basket**.
-3.  Jeg sendte requesten til **Repeater**.
-4.  Jeg ændrede basket-ID'et i URL'en fra `6` til `4`.
-5.  Jeg sendte requesten igen og fik et svar med status **200 OK**.
+1. Jeg åbnede Burp Suite → Proxy → HTTP history.
+2. Jeg fandt requesten, der blev sendt, da jeg åbnede View Basket.
+3. Jeg sendte requesten til Repeater.
+4. Jeg ændrede basket-ID'et i URL'en fra `6` til `4`.
+5. Jeg sendte requesten igen og fik `200 OK`.
 
 ## Request
 
-**Oprindelig basket:** `6`
+Min egen kurv er `6`. Ændret request:
 
-**Ændret request:**
-
-``` http
+```http
 GET /rest/basket/4 HTTP/1.1
 Host: localhost:3000
-Authorization: Bearer <gyldigt token>
+Authorization: Bearer <token>
 ```
 
-Jeg har udeladt token, cookies og andre følsomme oplysninger fra
-dokumentationen.
+Svar (kun det relevante):
 
-## Svar -- relevant del
-
-``` json
+```json
 {
   "status": "success",
   "data": {
@@ -64,44 +57,28 @@ dokumentationen.
 
 ## Resultat og bevis
 
-Serveren returnerede indholdet af basket `4` med status `200 OK`.
-
-Mit token tilhørte bruger med ID `26`, mens svaret viste `UserId: 11`.
-Det viser, at jeg kunne hente en indkøbskurv, der tilhørte en anden
-bruger.
-
-Opgaven blev dermed løst.
+Serveren returnerede indholdet af kurv `4` med `200 OK`. Mit token tilhørte bruger `26`, mens svaret viste `UserId: 11`. Jeg kunne altså hente en anden brugers kurv, og opgaven blev løst.
 
 ## Manglende kontrol
 
-Serveren kontrollerede ikke tilstrækkeligt, om den indloggede bruger
-ejede den indkøbskurv, der blev efterspurgt.
-
-Det er **horisontal adgangskontrol**: En bruger får adgang til data, der
-tilhører en anden bruger på samme rettighedsniveau.
+Serveren kontrollerede ikke, om den indloggede bruger ejede den kurv, der blev spurgt efter. Fejlen er horisontal: en bruger får adgang til data, der tilhører en anden bruger på samme rettighedsniveau.
 
 ## Konsekvens
 
-En angriber kan potentielt ændre basket-ID'et og se andre brugeres
-indkøbskurve. Det kan afsløre oplysninger om deres køb og produkter.
+En angriber kan skifte basket-ID'et og se andre brugeres indkøbskurve. Det kan afsløre, hvad de køber.
 
 ## Rettelse
 
-Serveren skal kontrollere ejerskabet af kurven ved hvert opslag. Den må
-ikke stole på basket-ID'et fra klienten alene.
-
+Serveren skal kontrollere ejerskabet af kurven ved hvert opslag. Den må ikke stole på basket-ID'et fra klienten alene.
 
 ## Overførsel til miseOS
 
-Undersøg, om en bruger kan ændre et ID i en URL eller API-request og
-dermed hente en anden brugers data.
+Det ved jeg fra koden:
+- Råvareanmodninger tjekker ejerskab ved læsning, ændring og sletning, og listen bliver filtreret på opretteren for en LINE_COOK (`IngredientRequestService`).
+- Takeaway-ordrer tjekker, at ordren tilhører kunden (`validateOrderIdIsCustomers`).
 
-Relevant test fra testmatrixen: **IDOR / horisontal adgangskontrol**.
+Den vandrette adgangskontrol er dækket af MISE-04, MISE-13, MISE-14 og MISE-39 i testmatrixen.
 
 ## Det jeg lærte
 
-Jeg lærte at finde requests i Burp Proxy og sende dem til Repeater.
-
-Ved kun at ændre basket-ID'et fra `6` til `4` kunne jeg hente en anden
-brugers kurv. Det viser, hvorfor serveren skal kontrollere ejerskab --
-ikke kun om brugeren er logget ind.
+Jeg lærte at finde requests i Burp Proxy og sende dem til Repeater. Ved kun at ændre basket-ID'et kunne jeg hente en anden brugers kurv. Serveren skal kontrollere ejerskab, ikke kun om brugeren er logget ind.

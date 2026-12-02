@@ -4,7 +4,7 @@
 **Dato:** 2026-11-26  
 **Miljø:** OWASP Juice Shop i Docker, Burp Suite Community  
 **Status:** Løst  
-**Tidsforbrug:** ca. 20min
+**Tidsforbrug:** ca. 20 min
 
 ## Mål
 
@@ -16,12 +16,12 @@ Kun ejeren af kontoen må kunne nulstille adgangskoden. Det kræver noget, kun e
 
 ## Fremgangsmåde
 
-1. **Find e-mailen.** Jims konto er `jim@juice-sh.op`.
-2. **Find spørgsmålet.** Når jeg skriver e-mailen under "Forgot Password", viser Juice Shop sikkerhedsspørgsmålet: *Your eldest siblings middle name?*
-3. **Test for rate limiting.** Jeg tog nulstillings-requesten over i Burp og sendte den manuelt ~10 gange med forskellige svar i `answer`-feltet. Jeg blev **ikke** låst ude eller throttlet — ingen rate limiting. Dermed er brute force realistisk.
-4. **Brute force i Intruder.** Jeg sendte requesten til **Intruder**, satte payload-markøren på `answer`-feltet og kørte **Sniper** med en ordliste over de **100 mest almindelige amerikanske mandlige mellemnavne**.
-5. **Fandt svaret.** Responsen skiftede fra fejl til succes ved **`Samuel`**.
-6. **Nulstil adgangskoden.** Jeg skrev `Samuel` som svar sammen med en ny adgangskode, og opgaven blev løst.
+1. Jims konto er `jim@juice-sh.op`.
+2. Da jeg skrev e-mailen under "Forgot Password", viste Juice Shop sikkerhedsspørgsmålet: *Your eldest siblings middle name?*
+3. Jeg tog nulstillings-requesten over i Burp og sendte den manuelt cirka 10 gange med forskellige svar i `answer`. Jeg blev ikke låst ude eller bremset, så der er ingen rate limiting, og brute force er realistisk.
+4. Jeg sendte requesten til Intruder, satte payload-markøren på `answer` og kørte Sniper med en ordliste over de 100 mest almindelige amerikanske mandlige mellemnavne.
+5. Svaret skiftede fra fejl til succes ved `Samuel`.
+6. Jeg skrev `Samuel` som svar sammen med en ny adgangskode, og opgaven blev løst.
 
 ## Request
 
@@ -32,7 +32,7 @@ GET /rest/user/security-question?email=jim@juice-sh.op HTTP/1.1
 Host: localhost:3000
 ```
 
-Nulstilling (payload-markøren sat på `answer` i Intruder):
+Nulstilling med payload-markøren på `answer` i Intruder:
 
 ```http
 POST /rest/user/reset-password HTTP/1.1
@@ -42,37 +42,41 @@ Content-Type: application/json
 {"email":"jim@juice-sh.op","answer":"§Samuel§","new":"<ny adgangskode>","repeat":"<ny adgangskode>"}
 ```
 
-Bemærk: Så længe der ikke er rate limiting, er feltet `answer` reelt kun beskyttet af, hvor stor ordlisten skal være. Et mellemnavn ligger i et lille, forudsigeligt rum — perfekt til Sniper.
+Uden rate limiting er `answer` kun beskyttet af, hvor stor ordlisten skal være. Et mellemnavn ligger i et lille og forudsigeligt udvalg, så Sniper er nok.
 
 ## Resultat og bevis
 
-Responsen på det rigtige svar gav en vellykket nulstilling, og Score Board viste opgaven som løst.
+Det rigtige svar gav en vellykket nulstilling, og Score Board viste opgaven som løst.
 
 ## Manglende kontrol
 
-- **Ingen rate limiting / lockout** på `reset-password`. Jeg kunne sende ubegrænset mange svar uden straf.
-- Svaret på sikkerhedsspørgsmålet ligger i et **lille, gættebart rum** (et mellemnavn), og karakteren er offentligt kendt (OSINT).
+- Ingen rate limiting eller lockout på `reset-password`. Jeg kunne sende ubegrænset mange svar.
+- Svaret på sikkerhedsspørgsmålet ligger i et lille udvalg, der kan gættes (et mellemnavn).
 - Endpointet `security-question` afslører også, om en e-mail findes.
 
 ## Konsekvens
 
-En angriber kan overtage kontoen rent automatiseret: ingen OSINT nødvendig, bare en ordliste og tålmodighed. Jo mindre og mere forudsigeligt svaret er (navn, by, farve), jo hurtigere falder det.
+En angriber kan overtage kontoen helt automatisk med en ordliste. Det kræver ingen OSINT. Jo mindre og mere forudsigeligt svaret er (navn, by, farve), jo hurtigere falder det.
 
 ## Rettelse
 
-- **Rate limiting + lockout** på nulstilling (fx eksponentielt backoff, CAPTCHA efter få forsøg).
+- Rate limiting og lockout på nulstilling, fx voksende forsinkelse eller CAPTCHA efter få forsøg.
 - Fjern sikkerhedsspørgsmål. NIST SP 800-63B fraråder dem.
 - Nulstil via et tilfældigt engangslink sendt til brugerens e-mail med kort levetid.
-- Samme svar/respons uanset om e-mailen findes.
+- Svar det samme, uanset om e-mailen findes.
 
 ## Forskel fra Bjoern-opgaven
 
-I [Bjoerns opgave](bjoerns-favorite-pet.md) var brute force ikke realistisk — et kæledyrsnavn kan være hvad som helst, så svaret skulle **findes** (OSINT). Her var svaret et **mellemnavn** fra et lille rum, og fordi der **ikke var rate limiting**, kunne det **gættes** med Intruder. Samme sårbarhedsklasse (svagt, offentligt sikkerhedsspørgsmål), men to forskellige angrebsveje afhængigt af svarets entropi og serverens forsvar.
+I [Bjoerns opgave](bjoerns-favorite-pet.md) var brute force ikke realistisk. Et kæledyrsnavn kan være hvad som helst, så svaret skulle findes med OSINT. Her var svaret et mellemnavn fra et lille udvalg, og fordi der ikke var rate limiting, kunne det gættes med Intruder. Samme svaghed, men to forskellige angrebsveje afhængigt af svaret og serverens forsvar.
 
 ## Overførsel til miseOS
 
-miseOS har ingen gendannelse via sikkerhedsspørgsmål, men pointen om **rate limiting** er bred: ethvert endpoint, der verificerer en hemmelighed (login, 2FA, nulstilling), skal throttle og låse efter få forsøg. Tjek at login og eventuelle fremtidige nulstillings-flows har lockout. Se [A07-noterne](../../../emner/authentication.md#miseos-mod-de-samme-tricks).
+Det ved jeg fra koden:
+- miseOS har ingen gendannelse via sikkerhedsspørgsmål.
+- Ingen af de endpoints, der tjekker en hemmelighed (login og skift af adgangskode), har rate limiting.
+
+Testene står i [idélisten](../../../emner/miseos-testliste.md#login-og-registrering-m002-m003). Se også [A07-noterne](../../../emner/authentication.md#miseos-mod-de-samme-tricks).
 
 ## Det jeg lærte
 
-Et svagt sikkerhedsspørgsmål bliver farligt, når serveren ikke begrænser antal forsøg. Først **test for rate limiting** (send requesten manuelt et par gange) — er der ingen, så afgør svarets entropi, om det kan brute forces. Sniper + en målrettet ordliste slår et lille svarrum hurtigt.
+Jeg tester først for rate limiting ved at sende requesten manuelt et par gange. Er der ingen, afgør svarets størrelse, om det kan brute forces. Sniper og en målrettet ordliste slår et lille udvalg hurtigt.

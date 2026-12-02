@@ -1,10 +1,10 @@
 # Admin Section (⭐⭐)
 
-**Kategori:** Broken Access Control (A01)  
+**Kategori:** Broken Access Control – A01  
 **Dato:** 2026-11-21  
 **Miljø:** OWASP Juice Shop i Docker, Chrome DevTools, Burp Suite Community  
 **Status:** Løst  
-**Tidsforbrug:** Ca. 15 min.
+**Tidsforbrug:** ca. 15 min
 
 ## Mål
 
@@ -12,7 +12,7 @@ Få adgang til butikkens administrationsside.
 
 ## Forventet adgangsregel
 
-Kun administratorer skal kunne tilgå admin-sektionen. Almindelige brugere må ikke have adgang.
+Kun administratorer må kunne tilgå admin-sektionen. Almindelige brugere må ikke have adgang.
 
 ## Fremgangsmåde
 
@@ -23,7 +23,11 @@ Kun administratorer skal kunne tilgå admin-sektionen. Almindelige brugere må i
 5. Jeg undersøgte tokenet under Application → Local Storage → token.
 6. Jeg brugte Burp Suite til at undersøge requests og responses.
 
-### JavaScript-kode jeg fandt
+Blindgyder: Jeg prøvede først at åbne `/administration` direkte, men fik en 403-fejl. Jeg havde glemt at undersøge tokenet, som frontenden bruger til at kontrollere brugerens rolle.
+
+## Request
+
+JavaScript-koden, jeg fandt:
 
 ```javascript
 canActivate() {
@@ -36,13 +40,7 @@ canActivate() {
 
 Funktionen kontrollerer, om brugeren har rollen `admin`, før administrationssiden åbnes.
 
-### Blindgyder
-
-Jeg prøvede først at åbne `/administration` direkte, men fik en 403-fejl. Jeg havde glemt at undersøge tokenet, som frontend bruger til at kontrollere brugerens rolle.
-
-## Request
-
-Jeg undersøgte JWT-tokenet og fandt brugerens rolle i payloaden:
+Rollen i JWT-tokenets payload:
 
 ```json
 {
@@ -54,36 +52,30 @@ Jeg undersøgte JWT-tokenet og fandt brugerens rolle i payloaden:
 }
 ```
 
-Jeg undersøgte, hvordan rollen blev brugt i frontendens adgangskontrol.
-
 ## Resultat og bevis
 
-Jeg fandt admin-funktionen og dens rollecheck i JavaScript.
-
-Jeg fik adgang til administrationssektionen og kunne dermed løse opgaven i Juice Shop.
+Jeg fandt rollechecket i JavaScript og fik adgang til administrationssektionen. Opgaven blev løst i Juice Shop.
 
 ## Manglende kontrol
 
-Applikationen bruger en rollecheck i frontend. Serveren skal også kontrollere, at brugeren har administratorrettigheder.
+Applikationen tjekker rollen i frontenden. Serveren skal også selv kontrollere, at brugeren har administratorrettigheder. Fejlen er vertikal: en almindelig bruger får adgang til en højere rolles side.
 
 ## Konsekvens
 
-Hvis serveren ikke kontrollerer brugerens rolle korrekt, kan almindelige brugere potentielt få adgang til administrative funktioner.
+Hvis serveren ikke kontrollerer brugerens rolle, kan almindelige brugere få adgang til administrative funktioner.
 
 ## Rettelse
 
-Serveren skal kontrollere brugerens rolle ved hvert admin-kald og validere JWT-tokenets signatur.
-
-Man må ikke stole på oplysninger fra browseren alene.
+Serveren skal kontrollere brugerens rolle ved hvert admin-kald og validere JWT-tokenets signatur. Man må ikke stole på oplysninger fra browseren alene.
 
 ## Overførsel til miseOS
 
-Undersøg, om almindelige brugere kan tilgå funktioner, der kun burde være tilgængelige for administratorer.
+Det ved jeg fra koden:
+- Rollerne tjekkes på serveren for hver route, fx `Role.HEAD_CHEF, Role.SOUS_CHEF` på indkøbslisterne. Et rollecheck i frontenden bestemmer ikke noget.
+- Rollen kommer fra tokenet og ikke fra databasen. En degraderet head chef kan derfor stadig bruge sit gamle token i op til 30 minutter.
 
-Relevant test: Vertikal adgangskontrol.
+Den lodrette adgangskontrol er dækket af MISE-08, MISE-10, MISE-25 og MISE-26 i testmatrixen. Testen med gamle tokens står i [idélisten](../../../emner/miseos-testliste.md#gamle-tokens-efter-ændringer-på-kontoen).
 
 ## Det jeg lærte
 
-Jeg lærte at finde rollechecks i JavaScript med `Ctrl + Shift + F`.
-
-Jeg lærte også, at frontendens adgangskontrol ikke er nok. Serveren skal selv kontrollere brugerens rettigheder.
+Jeg lærte at finde rollechecks i JavaScript med `Ctrl + Shift + F`. Frontendens adgangskontrol er ikke nok. Serveren skal selv kontrollere brugerens rettigheder.
