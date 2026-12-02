@@ -25,7 +25,8 @@ Hvordan kan fejl i login, adgangskoder og sessioner give en angriber adgang til 
 
 - [x] Løse PortSwigger-labben 2FA simple bypass og forklare, hvilken kontrol der mangler i loginforløbet.
 - [x] Løse PortSwiggers JWT-labs.
-- [ ] Løse Juice Shops opgaver i kategorien Broken Authentication.
+- [ ] Løse Juice Shops opgaver i kategorien Broken Authentication. Fokus på dem, der kan overføres til miseOS: Password Strength, Change Bender's Password, GDPR Data Erasure og Login Bjoern. Se [koblingen til miseOS](../emner/authentication.md#det-tager-jeg-med-fra-juice-shop-til-miseos).
+- [ ] Løse WebGoats lektioner under (A7) Identity & Auth Failure: Authentication Bypasses, Password reset, Secure Passwords og Insecure Login. JWT-lektionen er valgfri, fordi den overlapper PortSwiggers JWT-labs.
 - [ ] Prøve at knække et af mine egne miseOS-tokens med hashcat for at tjekke, om `SECRET_KEY` er stærk nok.
 - [x] Undersøge, hvordan et manglende trin i et loginforløb kan give adgang, før brugeren er færdig med at logge ind.
 - [ ] Prøve kursets demoapp med zxcvbn og Pwned Passwords.

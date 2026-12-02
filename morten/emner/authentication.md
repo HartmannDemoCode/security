@@ -365,14 +365,17 @@ Samme tjek skal også ske ved skift og nulstilling af adgangskode, ikke kun ved 
 
 ### Det skal jeg teste eller gøre
 
-- [ ] Skifte adgangskoderne på testkontiene fra git-historikken og sikre, at de ikke er genbrugt andre steder.
-- [ ] Køre gitleaks på hele historikken og overveje at rydde den med `git filter-repo`. Det sidste er kun en ekstra sikring, fordi kopier kan findes allerede.
-- [ ] Måle svartiden på login med en kendt og en ukendt e-mail i Burp og vise forskellen.
-- [ ] Vise med Intruder, at registreringen kan bruges til at finde e-mails.
-- [ ] Vise med Intruder, at login kan brute forces, og tjekke om reverse proxyen på dropletten begrænser noget.
-- [ ] Indføre rate limiting og dummy-hash, og teste igen bagefter.
-- [ ] Afprøve kodeidéen med Pwned Passwords ved registrering og skift af adgangskode.
-- [ ] Køre SonarQube eller Semgrep på miseOS og se, hvad der findes af hardkodede hemmeligheder og svag kryptografi.
+Testene og opgaverne er flyttet til [idélisten til miseOS-tests](miseos-testliste.md), så alle mine miseOS-tests ligger ét sted. Login og registrering står under [Login og registrering](miseos-testliste.md#login-og-registrering-m002-m003), og opgaverne (gitleaks, rate limiting, Pwned Passwords, SAST) står under [Det skal jeg gøre](miseos-testliste.md#det-skal-jeg-gøre).
+
+### Det tager jeg med fra Juice Shop til miseOS
+
+Huskenote. miseOS har hverken "glemt adgangskode", sikkerhedsspørgsmål eller 2FA, så de fleste OSINT-opgaver rammer noget, jeg ikke har. Nogle af opgaverne giver mig dog noget at huske i min egen kode. Testene til dem står i [idélisten](miseos-testliste.md).
+
+- **Password Strength:** En svag adgangskode er kun et problem, fordi intet stopper gætterierne. *Husk:* miseOS har ingen rate limiting. Se [brute force-planen](#miseos-er-sårbar-over-for-brute-force).
+- **Change Bender's Password** ([løst](../ovelser/juice-shop/broken-authentication/change-benders-password.md)): Endpointet validerede kun den nuværende adgangskode, hvis parameteren `current` overhovedet var med i requesten. Fjernede jeg den helt, blev adgangskoden skiftet uden tjek. miseOS har ikke den fejl: `UserController.changePassword` afviser et manglende eller tomt `currentPassword`. *Husk:* skift af adgangskode har ingen rate limiting, og skift af e-mail kræver slet ikke den nuværende adgangskode.
+- **GDPR Data Erasure:** En slettet bruger må ikke kunne bruges. *Husk:* et JWT virker sikkert stadig i op til 30 minutter efter sletning, fordi serveren ikke tjekker, om brugeren findes. miseOS sletter brugeren helt (`em.remove`), så jeg skal også undersøge, hvad der sker med brugerens data.
+- **Login Bjoern** ([løst](../ovelser/juice-shop/broken-authentication/login-bjoern.md)): Google-login blev afgjort i browseren, og adgangskoden var bare e-mailen baglæns og Base64-kodet. Kode i frontenden kan alle læse, så en "hemmelighed" udregnet i JavaScript er ikke hemmelig. *Husk:* serveren skal selv afgøre, hvem brugeren er, ud fra noget den kan verificere (i miseOS: validering af JWT'ens signatur, `exp` og `iss`, mens `aud` ikke er nødvendig med én backend). Legitimationsoplysninger må heller ikke ligge i frontend-koden eller git-historikken, jf. `http-client.env.json`-sagen ovenfor.
+- **OSINT-opgaverne** (Bjoern's Favorite Pet og nulstilling af Jims, Benders og Bjoerns adgangskoder): Sikkerhedsspørgsmål er en svag måde at gendanne en konto på, fordi svarene ofte kan findes offentligt. *Husk:* hvis jeg selv bygger "glemt adgangskode", skal det ske via et tilfældigt token sendt på e-mail.
 
 ## Øvelser
 

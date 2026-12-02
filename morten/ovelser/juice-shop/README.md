@@ -22,14 +22,14 @@ Listen følger Score Board i min version af Juice Shop.
 | AI Debugging | ⭐⭐ | | |
 | Five-Star Feedback | ⭐⭐ | | |
 | View Basket | ⭐⭐ | | |
-| CSRF | ⭐⭐⭐ | 🟡 | [csrf.md](broken-access-control/csrf.md) -- blokeret af browserens SameSite-adfærd, se noten |
+| CSRF | ⭐⭐⭐ | Løst | [csrf.md](broken-access-control/csrf.md). Løst med Burp og en forfalsket `Origin`. Fra en rigtig browser stopper SameSite angrebet. |
 | Forged Feedback | ⭐⭐⭐ | | |
 | Forged Review | ⭐⭐⭐ | | |
 | Manipulate Basket | ⭐⭐⭐ | | |
 | Product Tampering | ⭐⭐⭐ | | |
 | Easter Egg | ⭐⭐⭐⭐ | | |
 
-Status: ✅ løst, 🟡 delvist, ❌ ikke løst. Note: link til notefilen.
+Status: Løst, Delvist eller Ikke løst. Note: link til notefilen.
 
 ## Mønstre på tværs af opgaverne
 
