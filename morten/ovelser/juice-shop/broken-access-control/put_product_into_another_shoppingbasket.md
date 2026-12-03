@@ -1,10 +1,10 @@
 # Put an additional product into another user's shopping basket (⭐⭐⭐)
 
-**Kategori:** Broken Access Control (A01)  
+**Kategori:** Broken Access Control – A01  
 **Dato:** 2026-11-21  
 **Miljø:** OWASP Juice Shop i Docker, Burp Suite Community  
 **Status:** Løst  
-**Tidsforbrug:** Ca. 20 min.
+**Tidsforbrug:** ca. 20 min
 
 ## Mål
 
@@ -19,16 +19,12 @@ En bruger må kun kunne tilføje og ændre produkter i sin egen indkøbskurv. Se
 1. Jeg tilføjede et produkt til min egen kurv og fandt requesten i Burp Suite under Proxy → HTTP history.
 2. Jeg fandt en `PUT`-request til `/api/BasketItems/3`.
 3. Jeg undersøgte JSON-bodyen og fandt felterne `ProductId`, `BasketId` og `quantity`.
-4. Jeg forsøgte at ændre `BasketId` fra min egen kurv til en anden brugers kurv.
-5. Serveren afviste ændringen med en HTTP 400-fejl.
-6. Jeg undersøgte derefter muligheden for at oprette en ny basket item med en `POST`-request.
-7. Jeg forsøgte at bruge to `BasketId`-felter i samme JSON-body. Dette er kendt som HTTP Parameter Pollution (HPP).
+4. Jeg prøvede at ændre `BasketId` fra min egen kurv til en anden brugers kurv. Serveren afviste det med `400`.
+5. Jeg undersøgte derefter, om jeg kunne oprette en ny basket item med en `POST`-request.
+6. Jeg sendte to `BasketId`-felter i samme JSON-body. Det kaldes HTTP Parameter Pollution (HPP).
+7. Første forsøg fejlede, fordi produktet allerede lå i kurven. Jeg valgte derfor et produkt, der ikke lå i kurven i forvejen, og sendte requesten igen. Den gik igennem.
 
-## Blindgyder
-
-Mit første forsøg var at ændre `BasketId` direkte i en `PUT`-request.
-
-Serveren svarede:
+Blindgyder: Den direkte ændring af `BasketId` i `PUT` blev afvist:
 
 ```json
 {
@@ -36,22 +32,16 @@ Serveren svarede:
 }
 ```
 
-Det betyder, at serveren har en begrænsning, som forhindrer direkte ændring af `BasketId`.
-
-Jeg prøvede derefter med en `POST`-request, men fik en HTTP 500-fejl med `SequelizeUniqueConstraintError`.
-
-Fejlen viste, at det valgte produkt allerede fandtes i kurven.
+Serveren har altså en begrænsning, der forhindrer direkte ændring af `BasketId`. Mit første `POST`-forsøg gav `500` med `SequelizeUniqueConstraintError`, fordi produktet allerede lå i kurven.
 
 ## Request
 
-**Normal request:**
+Normal request:
 
 ```http
 PUT /api/BasketItems/3 HTTP/1.1
 Host: localhost:3000
 ```
-
-Relevant JSON-body:
 
 ```json
 {
@@ -62,7 +52,7 @@ Relevant JSON-body:
 }
 ```
 
-**Forsøg med ændret BasketId:**
+Ændret `BasketId` (afvist, fordi feltet ikke må opdateres):
 
 ```json
 {
@@ -73,9 +63,7 @@ Relevant JSON-body:
 }
 ```
 
-Serveren afviste ændringen, fordi `BasketId` ikke måtte opdateres.
-
-**Forsøg med POST og HTTP Parameter Pollution:**
+`POST` med to `BasketId`-værdier (fejlede, produktet lå allerede i kurven):
 
 ```json
 {
@@ -86,43 +74,44 @@ Serveren afviste ændringen, fordi `BasketId` ikke måtte opdateres.
 }
 ```
 
-Her forsøgte jeg at bruge to forskellige `BasketId`-værdier i samme request.
+Requesten, der virkede, med et produkt, der ikke lå i kurven:
+
+```http
+POST /api/BasketItems HTTP/1.1
+Host: localhost:3000
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{"ProductId": 1, "BasketId": "6", "quantity": 1, "BasketId": "4"}
+```
+
+Serveren kontrollerer ejerskab ud fra det første `BasketId` (min egen kurv `6`), men gemmer varen med det sidste (`4`).
 
 ## Resultat og bevis
 
-Jeg fandt ud af, at `BasketId` ikke kunne ændres direkte med en PUT-request.
-
-Jeg undersøgte derfor HTTP Parameter Pollution som en alternativ metode til at forsøge at tilføje et produkt til en anden brugers kurv.
-
-Det sidste forsøg blev afvist af databasen på grund af eksisterende unikke værdier. En vellykket tilføjelse er endnu ikke bekræftet.
+`BasketId` kunne ikke ændres direkte med `PUT`, så jeg brugte HTTP Parameter Pollution med `POST` i stedet. Med et produkt, der ikke lå i kurven i forvejen, blev varen lagt i kurv `4`, som tilhører en anden bruger. Score Board viste opgaven som løst.
 
 ## Manglende kontrol
 
-Applikationen skal kontrollere, at brugeren kun kan tilføje produkter til sin egen kurv.
-
-Serveren skal validere ejerskabet af kurven ved oprettelse af nye basket items og må ikke stole på `BasketId` fra klienten.
+Serveren tjekker ejerskabet på én forekomst af `BasketId` og bruger en anden, når varen gemmes. Den burde afvise en body med dublerede nøgler og slet ikke stole på `BasketId` fra klienten. Fejlen er horisontal.
 
 ## Konsekvens
 
-Hvis kontrollen mangler, kan en bruger muligvis tilføje produkter til en anden brugers kurv.
-
-Det kan skabe forvirring og manipulere en anden brugers indkøbskurv.
+En bruger kan tilføje produkter til en anden brugers kurv og manipulere den.
 
 ## Rettelse
 
-Serveren skal hente brugerens kurv ud fra den godkendte session eller JWT-token.
-
-Den må ikke acceptere et vilkårligt `BasketId` fra requesten uden at kontrollere ejerskabet.
-
+Serveren skal hente brugerens kurv ud fra den godkendte session eller JWT. Den må ikke acceptere et vilkårligt `BasketId` fra requesten uden at kontrollere ejerskabet.
 
 ## Overførsel til miseOS
 
-Undersøg funktioner, hvor brugere kan tilføje eller ændre elementer i personlige lister, kurve eller andre brugerbundne data.
+Det ved jeg fra koden:
+- Varer på en indkøbsliste bliver kun slået op inden for den liste, stien peger på (`findItemOrThrow`). En vare fra en anden liste giver `Item not found`.
+- I en råvareanmodning bliver `dishId` tjekket mod kokkens station (`Dish does not belong to your station`).
+- Jackson tager den sidste værdi, hvis en nøgle står to gange i JSON, ligesom i HPP-forsøget her.
 
-Relevant test: Horisontal adgangskontrol og manipulation af objekt-ID'er.
+Ændring og sletning i andres data er dækket af MISE-07, MISE-17 og MISE-21 i testmatrixen. Kontroltesten af indkøbslister og testen med dublerede nøgler står i [idélisten](../../../emner/miseos-testliste.md#station-og-andre-ider-i-requesten).
 
 ## Det jeg lærte
 
-Jeg lærte at undersøge API-requests i Burp Suite og se, hvilke felter serveren accepterer.
-
-Jeg lærte også om `noUpdate`-begrænsninger og HTTP Parameter Pollution (HPP), hvor gentagne parametre kan give uventet opførsel på serveren.
+Jeg lærte at undersøge API-requests i Burp Suite og se, hvilke felter serveren accepterer. Jeg lærte også om `noUpdate`-begrænsninger og HTTP Parameter Pollution, hvor gentagne parametre kan give uventet opførsel.

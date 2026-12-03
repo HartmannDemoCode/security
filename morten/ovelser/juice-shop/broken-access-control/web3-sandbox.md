@@ -1,53 +1,43 @@
 # Web3 Sandbox (⭐⭐)
 
-**Kategori:** Security Misconfiguration (A05:2021) – eksponeret udviklingsfunktion  
+**Kategori:** Security Misconfiguration – A02 (ligger under Broken Access Control i Juice Shop)  
 **Dato:** 2026-11-21  
 **Miljø:** OWASP Juice Shop i Docker, Chrome DevTools, Burp Suite Community  
 **Status:** Løst  
-**Tidsforbrug:** Ca. 10-15 min.
+**Tidsforbrug:** ca. 10-15 min
 
 ## Mål
 
-Find en ved en fejl eksponeret code sandbox, som gør det muligt at skrive, kompilere og deploye smart contracts direkte i browseren.
+Finde en code sandbox, der ved en fejl er eksponeret, og som gør det muligt at skrive, kompilere og deploye smart contracts direkte i browseren.
 
 ## Forventet adgangsregel
 
-En funktion til udvikling og deployment af smart contracts bør ikke være tilgængelig for almindelige brugere i en produktionsapplikation, medmindre det er en tilsigtet funktion.
-
-Udviklingsværktøjer bør være beskyttet eller fjernet fra den offentlige brugerflade.
+Et værktøj til udvikling og deployment af smart contracts må ikke være tilgængeligt for almindelige brugere i produktion, medmindre det er meningen. Udviklingsværktøjer skal være beskyttet eller fjernet fra den offentlige brugerflade.
 
 ## Fremgangsmåde
 
-1. Jeg undersøgte Juice Shops frontend ved hjælp af Chrome DevTools.
-2. Jeg åbnede DevTools med `F12` og gik ind under fanen **Sources**.
-3. Jeg brugte `Ctrl + Shift + F` til at søge i JavaScript-filerne efter relevante ord og funktioner.
-4. Jeg ledte efter referencer til en Web3 Sandbox eller en funktion til at skrive og deploye smart contracts.
-5. Jeg fandt en side med en Contract Editor, hvor man kunne skrive Solidity-kode.
-6. Jeg kunne se, at siden indeholdt funktioner til at vælge compiler-version, kompilere contracts, deploye dem og interagere med dem.
+1. Jeg åbnede DevTools med `F12` og gik ind under Sources.
+2. Jeg brugte `Ctrl + Shift + F` til at søge i JavaScript-filerne.
+3. Jeg ledte efter referencer til en Web3 Sandbox eller en funktion til at skrive og deploye smart contracts.
+4. Jeg fandt en side med en Contract Editor, hvor man kan skrive Solidity-kode.
+5. Siden havde funktioner til at vælge compiler-version, kompilere, deploye og kalde contracts.
 
-### Blindgyder
-
-Jeg ledte først efter funktionen direkte i den almindelige brugerflade. Det var ikke nødvendigvis tydeligt, hvor den lå.
-
-Ved at undersøge JavaScript-filerne i Sources kunne jeg finde spor til den skjulte funktion.
+Blindgyder: Jeg ledte først efter funktionen i den almindelige brugerflade, men det var ikke tydeligt, hvor den lå. Sporet fandt jeg i JavaScript-filerne.
 
 ## Request
 
-Der er ikke dokumenteret en bestemt HTTP-request i denne gennemgang. Opgaven blev løst ved at finde og åbne den eksponerede sandbox i frontend.
-
-Derfor indsætter jeg ikke en opdigtet request eller et opdigtet svar.
+Jeg har ikke en bestemt HTTP-request til denne opgave. Den blev løst ved at finde og åbne sandboxen i frontenden, så jeg indsætter ikke en opdigtet request.
 
 ## Resultat og bevis
 
-Jeg fandt Web3 Code Sandbox med følgende funktioner:
+Jeg fandt Web3 Code Sandbox med:
 
-- Contract Editor til at skrive Solidity-kode.
-- Mulighed for at vælge compiler-version.
-- Mulighed for at kompilere smart contracts.
-- Mulighed for at deploye contracts.
-- Mulighed for at kalde funktioner i de deployede contracts.
+- en Contract Editor til Solidity-kode
+- valg af compiler-version
+- kompilering og deployment af smart contracts
+- kald af funktioner i de deployede contracts
 
-Jeg kunne se et eksempel på en Solidity-kontrakt:
+Eksempel på en kontrakt i editoren:
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -60,37 +50,29 @@ contract HelloWorld {
 }
 ```
 
-Dette beviser, at sandboxen var tilgængelig fra applikationens frontend.
+Det viser, at sandboxen var tilgængelig fra applikationens frontend.
 
 ## Manglende kontrol
 
-Applikationen eksponerede en udviklingsfunktion, som ikke burde være offentligt tilgængelig i en produktionsversion.
-
-Det er primært en fejl i konfiguration og eksponering af funktionalitet frem for en klassisk Broken Access Control-fejl.
+Applikationen eksponerede en udviklingsfunktion, som ikke burde være offentlig i produktion. Det er mere en konfigurationsfejl end en klassisk adgangskontrolfejl.
 
 ## Konsekvens
 
-En bruger kan få adgang til udviklingsfunktioner, som normalt ikke er beregnet til almindelige brugere.
-
-Hvis sandboxen er koblet til en rigtig blockchain eller et miljø med værdifulde ressourcer, kan der være yderligere risici ved deployment og interaktion med smart contracts.
+En bruger kan få adgang til udviklingsfunktioner, der ikke er beregnet til almindelige brugere. Hvis sandboxen er koblet til en rigtig blockchain, kan deployment og kald koste noget af værdi.
 
 ## Rettelse
 
 - Fjern udviklingsværktøjer fra produktionsversionen.
 - Begræns adgangen til interne udviklingsmiljøer.
-- Sørg for, at frontend ikke indeholder skjulte udviklingsfunktioner, som stadig er tilgængelige.
-- Brug adgangskontrol på serveren, hvis funktionen skal være tilgængelig for bestemte brugere.
+- Brug adgangskontrol på serveren, hvis funktionen kun skal være for bestemte brugere.
 
 ## Overførsel til miseOS
 
-Undersøg, om miseOS har interne udviklingsværktøjer, testfunktioner eller administrationssider, som ved en fejl er eksponeret for almindelige brugere.
+Det ved jeg fra koden:
+- `ServerConfig` slår Javalins route-oversigt til med `enableRouteOverview("/routes")` uden roller. Den viser alle endpoints og deres roller, altså et kort over API'et. Det er samme slags fejl: et udviklerværktøj, der er med i produktion.
 
-En tilsvarende test fra testmatrixen vil være kontrol af eksponerede endpoints, skjulte funktioner og adgang til interne værktøjer.
+Testen står i [idélisten](../../../emner/miseos-testliste.md#eksponerede-funktioner).
 
 ## Det jeg lærte
 
-Jeg lærte, at frontendens JavaScript kan indeholde spor til funktioner, som ikke er synlige i den almindelige brugerflade.
-
-Med `Ctrl + Shift + F` i Chrome DevTools kan jeg søge på tværs af JavaScript-filerne og finde interessante funktioner.
-
-Jeg lærte også, at en skjult funktion ikke nødvendigvis er en beskyttet funktion.
+Frontendens JavaScript kan indeholde spor til funktioner, der ikke er synlige i brugerfladen. Med `Ctrl + Shift + F` kan jeg søge på tværs af filerne. En skjult funktion er ikke det samme som en beskyttet funktion.

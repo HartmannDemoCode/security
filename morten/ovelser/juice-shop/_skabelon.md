@@ -1,6 +1,6 @@
 # <Opgavens navn> (⭐⭐)
 
-**Kategori:** Broken Access Control (A01)  
+**Kategori:** Broken Access Control – A01  
 **Dato:** ÅÅÅÅ-MM-DD  
 **Miljø:** Juice Shop vX.Y.Z i Docker, Burp Suite Community  
 **Status:** Løst / Delvist / Ikke løst  

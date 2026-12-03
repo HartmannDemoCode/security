@@ -1,10 +1,10 @@
 # 5-Star Feedback (⭐⭐)
 
-**Kategori:** Broken Access Control (A01)  
+**Kategori:** Broken Access Control – A01  
 **Dato:** 2026-11-21  
 **Miljø:** OWASP Juice Shop i Docker, Chrome DevTools, Burp Suite Community  
-**Status:** Under undersøgelse  
-**Tidsforbrug:** Ca. 15 min.
+**Status:** Løst  
+**Tidsforbrug:** ca. 15 min
 
 ## Mål
 
@@ -12,31 +12,26 @@ Undersøge, om en almindelig bruger kan slette feedback, selvom funktionen er be
 
 ## Forventet adgangsregel
 
-Kun administratorer skal kunne slette anmeldelser. Almindelige brugere må ikke have adgang til denne funktion.
+Kun administratorer må kunne slette anmeldelser. Almindelige brugere må ikke have adgang til funktionen.
 
 ## Fremgangsmåde
 
 1. Jeg ændrede JWT-tokenet for at få adgang til administratorsiden.
 2. På administratorsiden kunne jeg se alle anmeldelser.
-3. Jeg fandt ud af, at anmeldelserne blev slettet via et API-kald.
+3. Jeg fandt ud af, at anmeldelserne bliver slettet via et API-kald.
 4. Jeg brugte Burp Suite til at undersøge requesten og teste, om jeg kunne slette en anmeldelse.
+5. Jeg sendte sletningen igen med mit almindelige token (rollen `customer`), og den 5-stjernede anmeldelse blev slettet.
 
-## Blindgyder
-
-Jeg forsøgte først at slette en anmeldelse med det ændrede JWT-token, men fik en HTTP 401-fejl med beskeden `invalid signature`.
-
-Det betød, at serveren afviste tokenet, fordi signaturen ikke var gyldig.
+Blindgyder: Jeg prøvede først at slette en anmeldelse med det ændrede JWT-token, men fik `401` med beskeden `invalid signature`. Serveren afviste tokenet, fordi signaturen ikke var gyldig.
 
 ## Request
-
-Jeg fandt følgende request i Burp Suite:
 
 ```http
 DELETE /api/Feedbacks/1 HTTP/1.1
 Host: localhost:3000
 ```
 
-Serveren svarede først med:
+Serveren svarede først:
 
 ```http
 HTTP/1.1 401 Unauthorized
@@ -46,36 +41,28 @@ Jeg ændrede derefter rollen tilbage til `customer` og sendte requesten igen.
 
 ## Resultat og bevis
 
-Med rollen `customer` kunne requesten nu komme igennem.
-
-Det tyder på, at API-endpointet ikke kontrollerer administratorrollen korrekt.
-
-Hvis anmeldelsen faktisk bliver slettet, viser det, at en almindelig bruger kan udføre en handling, som kun burde være tilladt for administratorer.
+Med rollen `customer` kom requesten igennem, og den 5-stjernede anmeldelse forsvandt fra listen på administratorsiden. Score Board viste opgaven som løst. API-endpointet kontrollerer altså ikke administratorrollen.
 
 ## Manglende kontrol
 
-Serveren ser ikke ud til at kontrollere, om brugeren har administratorrettigheder, når requesten sendes til dette endpoint.
-
-Det er ikke nok kun at beskytte administrationssiden i frontend. API'et skal også kontrollere brugerens rettigheder.
+Serveren kontrollerer ikke, om brugeren har administratorrettigheder, når requesten sendes til endpointet. Fejlen er vertikal. Det er ikke nok at beskytte administrationssiden i frontenden. API'et skal selv kontrollere rettighederne.
 
 ## Konsekvens
 
-Hvis almindelige brugere kan slette anmeldelser, kan de misbruge funktionen til at fjerne feedback fra andre brugere.
+Almindelige brugere kan slette anmeldelser og dermed fjerne andre brugeres feedback, fx al den positive.
 
 ## Rettelse
 
-Serveren skal kontrollere brugerens rolle ved hvert API-kald.
-
-Kun brugere med administratorrettigheder må kunne slette anmeldelser. JWT-tokenets signatur og brugerens rettigheder skal valideres på serversiden.
+Serveren skal kontrollere brugerens rolle ved hvert API-kald. Kun administratorer må kunne slette anmeldelser, og JWT-tokenets signatur skal valideres på serveren.
 
 ## Overførsel til miseOS
 
-Undersøg, om almindelige brugere kan udføre handlinger, der kun burde være tilgængelige for administratorer.
+Det ved jeg fra koden:
+- Sletning er begrænset af rollen på routen, fx `DELETE /users/{id}` (M081), som kun HEAD_CHEF må bruge.
+- miseOS afviser et token med ændret signatur, ligesom Juice Shop gjorde i blindgyden.
 
-Relevant test: Vertikal adgangskontrol og Broken Access Control.
+Den lodrette adgangskontrol er dækket af MISE-08, MISE-10 og MISE-25 i testmatrixen. Testen med ændret signatur står i [idélisten](../../../emner/miseos-testliste.md#tokenvalidering-m074).
 
 ## Det jeg lærte
 
-Jeg lærte at finde API-requests i Burp Suite og undersøge, hvordan serveren kontrollerer brugerens rettigheder.
-
-Jeg lærte også, at man skal teste adgangskontrollen direkte mod API'et og ikke kun undersøge, hvad man kan se i frontend.
+Jeg lærte at finde API-requests i Burp Suite og teste adgangskontrollen direkte mod API'et i stedet for kun at se på frontenden.
